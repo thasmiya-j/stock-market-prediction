@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Prediction with ARIMA, LSTM, and Linear Regression</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Stock Price Prediction</h1>
+            <p>Enter a stock symbol to get predictions using ARIMA, LSTM, and Linear Regression.</p>
+        </header>
+
+        <form action="/" method="POST">
+            <label for="stock_symbol">Enter Stock Symbol:</label>
+            <input type="text" id="stock_symbol" name="stock_symbol" placeholder="e.g., AAPL" required>
+            <button type="submit">Get Predictions</button>
+        </form>
+
+        {% if error_message %}
+        <div class="error">{{ error_message }}</div>
+        {% endif %}
+
+        {% if stock_symbol %}
+        <div class="stock-info">
+            <h2>Stock: {{ stock_symbol }}</h2>
+
+            {% if plot_path %}
+            <div class="plot">
+                <h3>Stock Price Data</h3>
+                <img src="{{ plot_path }}" alt="Stock Data Plot">
+            </div>
+            {% endif %}
+
+            {% for model, plot_path, forecast_data in [('ARIMA', arima_plot_path, arima_forecast_data), ('LSTM',
+            lstm_plot_path, lstm_forecast_data), ('Linear Regression', linear_plot_path, linear_forecast_data)] %}
+
+            {% if plot_path %}
+            <div class="plot">
+                <h3>{{ model }} Forecast</h3>
+                <img src="{{ plot_path }}" alt="{{ model }} Forecast Plot">
+                <div class="forecast">
+                    <h4>{{ model }} Forecast Data:</h4>
+                    <ul>
+                        {% for date, price in forecast_data.items() %}
+                        <li>{{ date }}: ${{ price }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <!-- ✅ Added Sentiment Analysis Section Here -->
+            <div class="sentiment-analysis">
+                <h2>Sentiment Analysis</h2>
+                <p><strong>Sentiment:</strong> {{ sentiment_label }}</p>
+                <p><strong>Sentiment Score:</strong> {{ sentiment_score }}</p>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
